@@ -15,7 +15,6 @@ import {
 	getTransactionData,
 } from "@/app/(dashboard)/functions/api-transaction-functions";
 import type { TransactionData } from "@/app/(dashboard)/types/types-transaction";
-import { Button } from "@/components/ui/button";
 import {
 	Table,
 	TableBody,
@@ -25,7 +24,8 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { getTransactionColumns } from "../columns/columns-table-transaction";
-import { FormTransactionData } from "../form/form-transaction-data";
+import { ModalDeleteTransaction } from "../modal/modal-delete-transaction";
+import { ModalEditTransaction } from "../modal/modal-edit-transaction";
 
 export function TableTransaction() {
 	const queryClient = useQueryClient();
@@ -35,6 +35,11 @@ export function TableTransaction() {
 	const [editingTransaction, setEditingTransaction] = useState<
 		TransactionData | undefined
 	>();
+	const [deletingTransaction, setDeletingTransaction] = useState<
+		TransactionData | undefined
+	>();
+	const [editOpen, setEditOpen] = useState(false);
+	const [deleteOpen, setDeleteOpen] = useState(false);
 
 	const { data = [], isLoading } = useQuery({
 		queryKey: ["transaction-get"],
@@ -46,6 +51,8 @@ export function TableTransaction() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["transaction-get"] });
 			toast.success("Transação removida");
+			setDeleteOpen(false);
+			setDeletingTransaction(undefined);
 		},
 		onError: () => {
 			toast.error("Não foi possível remover a transação");
@@ -55,14 +62,16 @@ export function TableTransaction() {
 	const columns = useMemo(
 		() =>
 			getTransactionColumns({
-				onEdit: (transaction) => setEditingTransaction(transaction),
+				onEdit: (transaction) => {
+					setEditingTransaction(transaction);
+					setEditOpen(true);
+				},
 				onDelete: (transaction) => {
-					if (confirm("Remover esta transação?")) {
-						deleteTransaction(transaction.id);
-					}
+					setDeletingTransaction(transaction);
+					setDeleteOpen(true);
 				},
 			}),
-		[deleteTransaction],
+		[],
 	);
 
 	const table = useReactTable({
@@ -76,35 +85,6 @@ export function TableTransaction() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			{editingTransaction ? (
-				<div className="rounded-3xl border border-primary/20 bg-primary/5 p-5">
-					<div className="mb-4 flex items-start justify-between gap-3">
-						<div>
-							<p className="text-[11px] font-medium tracking-[0.18em] text-primary uppercase">
-								Edição
-							</p>
-							<h3 className="mt-1 text-lg font-medium tracking-tight">
-								Transação #{editingTransaction.id}
-							</h3>
-						</div>
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							onClick={() => setEditingTransaction(undefined)}
-						>
-							Cancelar
-						</Button>
-					</div>
-					<div className="max-w-xl">
-						<FormTransactionData
-							editingTransaction={editingTransaction}
-							onSuccess={() => setEditingTransaction(undefined)}
-						/>
-					</div>
-				</div>
-			) : null}
-
 			<div className="overflow-hidden rounded-3xl border bg-card/80 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
 				<Table>
 					<TableHeader className="bg-muted/40">
@@ -166,6 +146,30 @@ export function TableTransaction() {
 					</TableBody>
 				</Table>
 			</div>
+
+			<ModalEditTransaction
+				transaction={editingTransaction}
+				open={editOpen}
+				onOpenChange={(open) => {
+					setEditOpen(open);
+					if (!open) setEditingTransaction(undefined);
+				}}
+			/>
+
+			<ModalDeleteTransaction
+				transaction={deletingTransaction}
+				open={deleteOpen}
+				isPending={isDeleting}
+				onOpenChange={(open) => {
+					if (isDeleting) return;
+					setDeleteOpen(open);
+					if (!open) setDeletingTransaction(undefined);
+				}}
+				onConfirm={() => {
+					if (!deletingTransaction) return;
+					deleteTransaction(deletingTransaction.id);
+				}}
+			/>
 		</div>
 	);
 }

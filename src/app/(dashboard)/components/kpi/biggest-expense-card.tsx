@@ -21,7 +21,7 @@ export function BiggestExpenseCard() {
 			: 0;
 
 	return (
-		<article className="relative flex min-h-80 flex-col justify-between overflow-hidden rounded-3xl border border-rose-200/80 bg-linear-to-br from-rose-50 via-white to-orange-50/70 p-6 sm:p-7">
+		<article className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-rose-200/80 bg-linear-to-br from-rose-50 via-white to-orange-50/70 p-5 sm:p-6">
 			<div
 				aria-hidden
 				className="pointer-events-none absolute -top-16 right-0 size-48 rounded-full bg-rose-300/30 blur-3xl"
@@ -40,7 +40,7 @@ export function BiggestExpenseCard() {
 				</p>
 			</div>
 
-			<div className="relative mt-10">
+			<div className="relative mt-auto pt-10">
 				{isLoading ? (
 					<p className="text-sm text-slate-500">Carregando...</p>
 				) : biggest ? (
