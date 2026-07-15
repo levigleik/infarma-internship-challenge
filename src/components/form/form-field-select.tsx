@@ -62,7 +62,7 @@ export function FormFieldSelect<T extends FieldValues>({
 						>
 							<SelectValue placeholder={placeholder} />
 						</SelectTrigger>
-						<SelectContent>
+						<SelectContent align="start" alignItemWithTrigger={false}>
 							{options.map((opt) => (
 								<SelectItem key={opt.value} value={opt.value}>
 									{opt.label}
