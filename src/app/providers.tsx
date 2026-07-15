@@ -1,10 +1,12 @@
-import { QueryClient } from "@tanstack/query-core";
-import { QueryClientProvider } from "@tanstack/react-query";
+"use client";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
 import { queryClientConfig } from "@/lib/query-client";
 
-const queryClient = new QueryClient(queryClientConfig);
-
 export function Provider({ children }: { children: React.ReactNode }) {
+	const [queryClient] = useState(() => new QueryClient(queryClientConfig));
+
 	return (
 		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 	);
