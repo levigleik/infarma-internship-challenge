@@ -52,7 +52,7 @@ export function KpiCards() {
 						</p>
 						<div className="mt-6">
 							<div className="mb-2 flex items-center justify-between text-[11px] tracking-wide text-slate-500 uppercase">
-								<span>Pressão de saída</span>
+								<span>Percentual de saída</span>
 								<span className="tabular-nums">{ratio.toFixed(0)}%</span>
 							</div>
 							<div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80">
