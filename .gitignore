@@ -44,3 +44,4 @@ next-env.d.ts
 /.idea
 
 /prisma/generated/prisma
+/prisma/generated/schemas

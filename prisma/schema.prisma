@@ -3,6 +3,11 @@ generator client {
   output   = "./generated/prisma"
 }
 
+generator zod {
+  provider = "prisma-zod-generator"
+  config   = "./zod-generator.config.json"
+}
+
 datasource db {
   provider = "sqlite"
 }
