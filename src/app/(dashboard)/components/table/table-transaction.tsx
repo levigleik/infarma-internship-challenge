@@ -15,6 +15,7 @@ import {
 	getTransactionData,
 } from "@/app/(dashboard)/functions/api-transaction-functions";
 import type { TransactionData } from "@/app/(dashboard)/types/types-transaction";
+import { Button } from "@/components/ui/button";
 import {
 	Table,
 	TableBody,
@@ -28,7 +29,9 @@ import { FormTransactionData } from "../form/form-transaction-data";
 
 export function TableTransaction() {
 	const queryClient = useQueryClient();
-	const [sorting, setSorting] = useState<SortingState>([]);
+	const [sorting, setSorting] = useState<SortingState>([
+		{ id: "createdAt", desc: true },
+	]);
 	const [editingTransaction, setEditingTransaction] = useState<
 		TransactionData | undefined
 	>();
@@ -72,40 +75,47 @@ export function TableTransaction() {
 	});
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			{editingTransaction ? (
-				<section className="max-w-md rounded-xl border bg-card p-4">
-					<div className="mb-4 flex items-start justify-between gap-2">
+				<div className="rounded-3xl border border-primary/20 bg-primary/5 p-5">
+					<div className="mb-4 flex items-start justify-between gap-3">
 						<div>
-							<h2 className="text-base font-semibold tracking-tight">
-								Editar transação
-							</h2>
-							<p className="text-sm text-muted-foreground">
-								#{editingTransaction.id}
+							<p className="text-[11px] font-medium tracking-[0.18em] text-primary uppercase">
+								Edição
 							</p>
+							<h3 className="mt-1 text-lg font-medium tracking-tight">
+								Transação #{editingTransaction.id}
+							</h3>
 						</div>
-						<button
+						<Button
 							type="button"
-							className="text-sm text-muted-foreground hover:text-foreground"
+							variant="ghost"
+							size="sm"
 							onClick={() => setEditingTransaction(undefined)}
 						>
 							Cancelar
-						</button>
+						</Button>
 					</div>
-					<FormTransactionData
-						editingTransaction={editingTransaction}
-						onSuccess={() => setEditingTransaction(undefined)}
-					/>
-				</section>
+					<div className="max-w-xl">
+						<FormTransactionData
+							editingTransaction={editingTransaction}
+							onSuccess={() => setEditingTransaction(undefined)}
+						/>
+					</div>
+				</div>
 			) : null}
 
-			<div className="overflow-hidden rounded-xl border">
+			<div className="overflow-hidden rounded-3xl border bg-card/80 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
 				<Table>
-					<TableHeader>
+					<TableHeader className="bg-muted/40">
 						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
+							<TableRow key={headerGroup.id} className="hover:bg-transparent">
 								{headerGroup.headers.map((header) => (
-									<TableHead key={header.id} style={{ width: header.getSize() }}>
+									<TableHead
+										key={header.id}
+										style={{ width: header.getSize() }}
+										className="h-11 px-4"
+									>
 										{header.isPlaceholder
 											? null
 											: flexRender(
@@ -122,7 +132,7 @@ export function TableTransaction() {
 							<TableRow>
 								<TableCell
 									colSpan={columns.length}
-									className="h-24 text-center text-muted-foreground"
+									className="h-28 px-4 text-center text-muted-foreground"
 								>
 									Carregando...
 								</TableCell>
@@ -131,20 +141,19 @@ export function TableTransaction() {
 							<TableRow>
 								<TableCell
 									colSpan={columns.length}
-									className="h-24 text-center text-muted-foreground"
+									className="h-28 px-4 text-center text-muted-foreground"
 								>
-									Nenhuma transação encontrada
+									Nenhuma transação ainda — registre a primeira ao lado.
 								</TableCell>
 							</TableRow>
 						) : (
 							table.getRowModel().rows.map((row) => (
 								<TableRow
 									key={row.id}
-									data-state={row.getIsSelected() && "selected"}
-									className={isDeleting ? "opacity-60" : undefined}
+									className={`group/row ${isDeleting ? "opacity-60" : ""}`}
 								>
 									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell key={cell.id} className="px-4 py-3.5">
 											{flexRender(
 												cell.column.columnDef.cell,
 												cell.getContext(),

@@ -21,15 +21,6 @@ import { FormFieldSelect } from "@/components/form/form-field-select";
 import { FormFieldText } from "@/components/form/form-field-text";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectLabel,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 
 const typeOptions = [
 	{ value: "IN", label: "Entrada" },
@@ -52,7 +43,7 @@ export function FormTransactionData({
 		resolver: zodResolver(TransactionFormSchema),
 		defaultValues: {
 			type: editingTransaction?.type ?? "IN",
-			amount: editingTransaction?.amount ?? 0,
+			amount: editingTransaction?.amount,
 			description: editingTransaction?.description ?? "",
 		},
 	});
@@ -68,7 +59,7 @@ export function FormTransactionData({
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["transaction-get"] });
 			toast.success(isEditing ? "Transação atualizada" : "Transação criada");
-			form.reset({ type: "IN", amount: 0, description: "" });
+			form.reset({ type: "IN", amount: undefined, description: "" });
 			onSuccess?.();
 		},
 		onError: () => {
@@ -81,38 +72,43 @@ export function FormTransactionData({
 			id="transaction-form"
 			autoComplete="off"
 			onSubmit={form.handleSubmit((data) => mutateAsync(data))}
-			className="flex flex-col gap-4"
+			className="flex flex-col gap-5"
 		>
-			<FieldGroup>
-				<FormFieldSelect
-					control={form.control}
-					name="type"
-					label="Tipo"
-					options={typeOptions}
-					placeholder="Selecione o tipo"
-					disabled={isPending}
-				/>
-				<FormFieldNumber
-					control={form.control}
-					name="amount"
-					label="Valor"
-					placeholder="0,00"
-					min={0}
-					step={0.01}
-					disabled={isPending}
-				/>
+			<FieldGroup className="gap-4">
+				<div className="grid gap-4 sm:grid-cols-2">
+					<FormFieldSelect
+						control={form.control}
+						name="type"
+						label="Tipo"
+						options={typeOptions}
+						placeholder="Selecione"
+						disabled={isPending}
+					/>
+					<FormFieldNumber
+						control={form.control}
+						name="amount"
+						label="Valor"
+						placeholder="0,00"
+						min={0.01}
+						step={0.01}
+						disabled={isPending}
+					/>
+				</div>
 				<FormFieldText
 					control={form.control}
 					name="description"
 					label="Descrição"
-					placeholder="Descrição da transação"
+					placeholder="Ex.: compra de estoque, frete, venda..."
 					disabled={isPending}
 				/>
 			</FieldGroup>
 
-			<div className="flex justify-end gap-2">
-				<Button type="submit" disabled={isPending}>
-					{isPending ? "Salvando..." : isEditing ? "Atualizar" : "Adicionar"}
+			<div className="flex items-center justify-between gap-3 border-t border-border/70 pt-4">
+				<p className="text-xs text-muted-foreground">
+					{isEditing ? `Editando #${editingTransaction?.id}` : "Lançamento rápido"}
+				</p>
+				<Button type="submit" disabled={isPending} className="min-w-28">
+					{isPending ? "Salvando..." : isEditing ? "Atualizar" : "Registrar"}
 				</Button>
 			</div>
 		</form>

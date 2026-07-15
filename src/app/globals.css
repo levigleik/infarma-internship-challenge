@@ -121,8 +121,9 @@
 	}
 	body {
 		@apply bg-background text-foreground;
+		background-image:
+			radial-gradient(ellipse 80% 50% at 50% -20%, oklch(0.95 0.02 220 / 0.7), transparent),
+			linear-gradient(to bottom, oklch(0.99 0.002 220), oklch(0.985 0.004 250));
+		background-attachment: fixed;
 	}
-	/*html {*/
-	/*	@apply font-sans;*/
-	/*}*/
 }

@@ -11,16 +11,11 @@ export type TransactionColumnActions = {
 	onDelete: (transaction: TransactionData) => void;
 };
 
-const typeLabel: Record<string, string> = {
-	IN: "Entrada",
-	OUT: "Saída",
-};
-
 function formatDate(value: unknown) {
-	if (!value) return "-";
+	if (!value) return "—";
 	return new Date(value as string).toLocaleDateString("pt-BR", {
 		day: "2-digit",
-		month: "2-digit",
+		month: "short",
 		year: "numeric",
 	});
 }
@@ -32,45 +27,74 @@ export function getTransactionColumns(
 		{
 			accessorKey: "id",
 			header: ({ column }) => (
-				<Button
-					variant="ghost"
+				<button
+					type="button"
 					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="-ms-2 h-8 rounded-sm px-2"
+					className="inline-flex items-center gap-1 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
 				>
 					ID
-					<ChevronsUpDown className="size-3" />
-				</Button>
+					<ChevronsUpDown className="size-3 opacity-60" />
+				</button>
 			),
-			size: 70,
+			cell: ({ cell }) => (
+				<span className="font-mono text-xs text-muted-foreground tabular-nums">
+					#{String(cell.getValue())}
+				</span>
+			),
+			size: 72,
 		},
 		{
 			accessorKey: "type",
 			header: ({ column }) => (
-				<Button
-					variant="ghost"
+				<button
+					type="button"
 					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="-ms-3 h-8 rounded-sm px-2"
+					className="inline-flex items-center gap-1 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
 				>
 					Tipo
-					<ChevronsUpDown className="size-3" />
-				</Button>
+					<ChevronsUpDown className="size-3 opacity-60" />
+				</button>
 			),
 			cell: ({ cell }) => {
 				const value = String(cell.getValue() ?? "");
-				return typeLabel[value] ?? value ?? "-";
+				const isIn = value === "IN";
+				return (
+					<span
+						className={
+							isIn
+								? "inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-300"
+								: "inline-flex rounded-full bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-300"
+						}
+					>
+						{isIn ? "Entrada" : "Saída"}
+					</span>
+				);
 			},
+		},
+		{
+			accessorKey: "description",
+			header: () => (
+				<span className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+					Descrição
+				</span>
+			),
+			cell: ({ cell }) => (
+				<span className="max-w-[18rem] truncate font-medium text-foreground">
+					{String(cell.getValue() ?? "—")}
+				</span>
+			),
 		},
 		{
 			accessorKey: "amount",
 			header: ({ column }) => (
-				<Button
-					variant="ghost"
+				<button
+					type="button"
 					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="-ms-3 h-8 rounded-sm px-2"
+					className="inline-flex items-center gap-1 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
 				>
 					Valor
-					<ChevronsUpDown className="size-3" />
-				</Button>
+					<ChevronsUpDown className="size-3 opacity-60" />
+				</button>
 			),
 			cell: ({ cell }) => {
 				const value = Number(cell.getValue() ?? 0);
@@ -79,33 +103,33 @@ export function getTransactionColumns(
 					<span
 						className={
 							type === "OUT"
-								? "text-rose-600 tabular-nums"
-								: "text-emerald-600 tabular-nums"
+								? "font-medium tracking-tight text-rose-600 tabular-nums"
+								: "font-medium tracking-tight text-emerald-600 tabular-nums"
 						}
 					>
+						{type === "OUT" ? "−" : "+"}
 						{formatBRL(value)}
 					</span>
 				);
 			},
 		},
 		{
-			accessorKey: "description",
-			header: "Descrição",
-			cell: ({ cell }) => String(cell.getValue() ?? "-"),
-		},
-		{
 			accessorKey: "createdAt",
 			header: ({ column }) => (
-				<Button
-					variant="ghost"
+				<button
+					type="button"
 					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="-ms-3 h-8 rounded-sm px-2"
+					className="inline-flex items-center gap-1 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
 				>
-					Criado em
-					<ChevronsUpDown className="size-3" />
-				</Button>
+					Data
+					<ChevronsUpDown className="size-3 opacity-60" />
+				</button>
 			),
-			cell: ({ cell }) => formatDate(cell.getValue()),
+			cell: ({ cell }) => (
+				<span className="text-sm text-muted-foreground">
+					{formatDate(cell.getValue())}
+				</span>
+			),
 		},
 		{
 			id: "actions",
@@ -115,22 +139,21 @@ export function getTransactionColumns(
 			cell: ({ row }) => {
 				const transaction = row.original;
 				return (
-					<div className="flex items-center justify-end gap-1">
+					<div className="flex items-center justify-end gap-0.5 opacity-70 transition-opacity group-hover/row:opacity-100">
 						<Button
 							variant="ghost"
-							size="icon"
-							className="size-8"
+							size="icon-sm"
 							onClick={() => actions.onEdit(transaction)}
 						>
-							<Pencil className="size-4" />
+							<Pencil className="size-3.5" />
 						</Button>
 						<Button
 							variant="ghost"
-							size="icon"
-							className="size-8 text-destructive hover:text-destructive"
+							size="icon-sm"
+							className="text-destructive hover:text-destructive"
 							onClick={() => actions.onDelete(transaction)}
 						>
-							<Trash2 className="size-4" />
+							<Trash2 className="size-3.5" />
 						</Button>
 					</div>
 				);

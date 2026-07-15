@@ -17,7 +17,7 @@ export default function RootLayout({
 			lang="pt"
 			className={cn("h-full", "antialiased", SITE_FONT.className)}
 		>
-			<body className="min-h-full flex flex-col mx-auto max-w-285 p-6">
+			<body className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-4 sm:px-6 sm:py-6">
 				<Provider>
 					<Toaster />
 					{children}
