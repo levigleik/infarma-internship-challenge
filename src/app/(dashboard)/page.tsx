@@ -1,5 +1,6 @@
 import { FormTransactionData } from "./components/form/form-transaction-data";
 import { KpiCards } from "./components/kpi/kpi-cards";
+import { TableTransaction } from "./components/table/table-transaction";
 
 export default function Home() {
 	return (
@@ -23,6 +24,18 @@ export default function Home() {
 					</p>
 				</div>
 				<FormTransactionData />
+			</section>
+
+			<section className="space-y-3">
+				<div>
+					<h2 className="text-base font-semibold tracking-tight">
+						Transações
+					</h2>
+					<p className="text-sm text-muted-foreground">
+						Histórico de entradas e saídas
+					</p>
+				</div>
+				<TableTransaction />
 			</section>
 		</main>
 	);
