@@ -35,7 +35,7 @@ export function getTransactionColumns(
 				<Button
 					variant="ghost"
 					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="-ms-3 h-8 rounded-sm px-2"
+					className="-ms-2 h-8 rounded-sm px-2"
 				>
 					ID
 					<ChevronsUpDown className="size-3" />
@@ -78,7 +78,9 @@ export function getTransactionColumns(
 				return (
 					<span
 						className={
-							type === "OUT" ? "text-rose-600 tabular-nums" : "text-emerald-600 tabular-nums"
+							type === "OUT"
+								? "text-rose-600 tabular-nums"
+								: "text-emerald-600 tabular-nums"
 						}
 					>
 						{formatBRL(value)}
