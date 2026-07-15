@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SITE_CONFIG, SITE_FONT } from "@/lib/constants";
 
+import { cn } from "@/lib/utils";
+
 export const metadata: Metadata = SITE_CONFIG;
 
 export default function RootLayout({
@@ -10,8 +12,13 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="pt" className={`${SITE_FONT.variable} h-full antialiased`}>
-			<body className="min-h-full flex flex-col">{children}</body>
+		<html
+			lang="pt"
+			className={cn("h-full", "antialiased", SITE_FONT.className)}
+		>
+			<body className="min-h-full flex flex-col mx-auto max-w-285 p-6">
+				{children}
+			</body>
 		</html>
 	);
 }
