@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client/extension";
 import { prisma } from "../src/lib/prisma";
 
 const dataTransactions = [
@@ -7,6 +8,9 @@ const dataTransactions = [
 	{ id: 4, tipo: "entrada", valor: 100.0, descricao: "Cashback" },
 ];
 
+const parseTransactionType = (type: string) =>
+	type === "entrada" ? "IN" : "OUT";
+
 async function main() {
 	console.log("🌱 Iniciando seed de produção...");
 
@@ -15,12 +19,12 @@ async function main() {
 		await prisma.transaction.upsert({
 			where: { id: data.id },
 			update: {
-				type: data.tipo,
+				type: parseTransactionType(data.tipo),
 				amount: data.valor,
 				description: data.descricao,
 			},
 			create: {
-				type: data.tipo,
+				type: parseTransactionType(data.tipo),
 				amount: data.valor,
 				description: data.descricao,
 			},
