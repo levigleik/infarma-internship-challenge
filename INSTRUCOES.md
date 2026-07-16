@@ -40,7 +40,7 @@ cp env.example .env
 
 As variáveis são validadas com Zod em `src/lib/env.ts`. Se pular esse passo, o fallback `DATABASE_URL="file:./dev.db"` (SQLite local) é aplicado e o Prisma continua funcionando.
 
-### 3. Aplicar migrations e gerar o client do Prisma
+### 3. Aplicar migrations
 
 ```bash
 # npm (principal)
@@ -53,7 +53,20 @@ yarn prisma migrate dev
 bunx prisma migrate dev
 ```
 
-### 4. Popular com os dados de exemplo do desafio
+### 4. Gerar o client do Prisma (e schemas Zod)
+
+```bash
+# npm (principal)
+npx prisma generate
+
+# yarn
+yarn prisma generate
+
+# bun
+bunx prisma generate
+```
+
+### 5. Popular com os dados de exemplo do desafio
 
 ```bash
 # npm (principal)
@@ -66,7 +79,7 @@ yarn prisma db seed
 bunx prisma db seed
 ```
 
-### 5. Subir a aplicação
+### 6. Subir a aplicação
 
 ```bash
 # npm (principal)

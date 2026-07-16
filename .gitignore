@@ -47,8 +47,9 @@ next-env.d.ts
 # Fonte de verdade: prisma/schema.prisma → `npx prisma generate`
 /prisma/generated/
 
-# SQLite local (não versionar banco de desenvolvimento)
+# SQLite: journals não versionados; `dev.db` (com dados de exemplo) é versionado
 *.db
+!/dev.db
 *.db-journal
 *.db-shm
 *.db-wal
