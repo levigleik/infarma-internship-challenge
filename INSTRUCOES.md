@@ -12,14 +12,14 @@ Banco: **SQLite** via **Prisma**.
 
 Requisitos: **Node.js 20+**.
 
-Gerenciador de pacotes: **npm** (principal). Também funciona com **yarn** ou **bun**.
+Gerenciador de pacotes: **npm**. Também funciona com **yarn** ou **bun**.
 
 Na raiz do projeto:
 
 ### 1. Instalar dependências
 
 ```bash
-# npm (principal)
+# npm
 npm install
 
 # yarn
@@ -43,7 +43,7 @@ As variáveis são validadas com Zod em `src/lib/env.ts`. Se pular esse passo, o
 ### 3. Aplicar migrations
 
 ```bash
-# npm (principal)
+# npm
 npx prisma migrate dev
 
 # yarn
@@ -53,10 +53,10 @@ yarn prisma migrate dev
 bunx prisma migrate dev
 ```
 
-### 4. Gerar o client do Prisma (e schemas Zod)
+### 4. Gerar o client do Prisma (e schemas Zod) - NÃO PODE PULAR ESSA ETAPA
 
 ```bash
-# npm (principal)
+# npm
 npx prisma generate
 
 # yarn
@@ -69,7 +69,7 @@ bunx prisma generate
 ### 5. Popular com os dados de exemplo do desafio
 
 ```bash
-# npm (principal)
+# npm
 npx prisma db seed
 
 # yarn
@@ -82,7 +82,7 @@ bunx prisma db seed
 ### 6. Subir a aplicação
 
 ```bash
-# npm (principal)
+# npm
 npm run dev
 
 # yarn
@@ -108,7 +108,7 @@ Opcional — gerar artefatos estáticos (não versionados; estão no `.gitignore
 - `src/types/openapi.d.ts`
 
 ```bash
-# npm (principal)
+# npm
 npm run openapi:generate
 
 # yarn
