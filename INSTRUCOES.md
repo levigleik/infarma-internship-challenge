@@ -33,6 +33,18 @@ bun run dev
 
 Abra no navegador: [http://localhost:3000](http://localhost:3000)
 
+### Documentação da API (OpenAPI / Swagger)
+
+- Spec JSON: [http://localhost:3000/api/openapi](http://localhost:3000/api/openapi)
+- UI moderna (Scalar): [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
+- UI clássica (Swagger UI): [http://localhost:3000/swagger](http://localhost:3000/swagger)
+
+A documentação é gerada a partir dos schemas Zod (Prisma Zod Generator + validação de domínio). Para regenerar o arquivo estático e os tipos TS:
+
+```bash
+bun run openapi:generate
+```
+
 Se não usar Bun:
 
 ```bash

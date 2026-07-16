@@ -1,0 +1,458 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Infarma API",
+    "version": "0.1.1",
+    "description": "API de controle financeiro (transações de entrada e saída). Documentação gerada automaticamente a partir dos schemas Zod (Prisma Zod Generator + validação de domínio).",
+    "contact": {
+      "name": "Infarma"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Servidor atual (relativo)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Transactions",
+      "description": "CRUD de transações financeiras"
+    }
+  ],
+  "paths": {
+    "/api/transaction": {
+      "get": {
+        "operationId": "listTransactions",
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Listar transações",
+        "description": "Retorna todas as transações ordenadas pela data de criação (mais recentes primeiro).",
+        "responses": {
+          "200": {
+            "description": "Lista de transações",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionList"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTransaction",
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Criar transação",
+        "description": "Cria uma nova transação de entrada (IN) ou saída (OUT).",
+        "requestBody": {
+          "required": true,
+          "description": "Dados da nova transação",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transação criada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transaction/{id}": {
+      "get": {
+        "operationId": "getTransaction",
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Buscar transação por ID",
+        "description": "Retorna uma transação específica pelo identificador.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "$ref": "#/components/schemas/TransactionId"
+            },
+            "required": true,
+            "description": "ID numérico da transação"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transação encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transação não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateTransaction",
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Atualizar transação",
+        "description": "Atualiza parcialmente os campos de uma transação existente.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "$ref": "#/components/schemas/TransactionId"
+            },
+            "required": true,
+            "description": "ID numérico da transação"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Campos a atualizar",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transação atualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transação não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteTransaction",
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Excluir transação",
+        "description": "Remove uma transação pelo identificador.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "$ref": "#/components/schemas/TransactionId"
+            },
+            "required": true,
+            "description": "ID numérico da transação"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transação excluída",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transação não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateTransaction": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "IN",
+              "OUT"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Valor da transação (deve ser maior que zero)",
+            "example": 150.5
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Descrição da transação",
+            "example": "Pagamento de fornecedor"
+          }
+        },
+        "required": [
+          "type",
+          "amount",
+          "description"
+        ],
+        "description": "Payload para criar uma transação",
+        "example": {
+          "type": "IN",
+          "amount": 1000,
+          "description": "Recebimento de cliente"
+        }
+      },
+      "TransactionId": {
+        "type": "string",
+        "pattern": "^\\d+$",
+        "description": "ID numérico da transação",
+        "example": "1"
+      },
+      "UpdateTransaction": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "IN",
+              "OUT"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Valor da transação (deve ser maior que zero)",
+            "example": 150.5
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Descrição da transação",
+            "example": "Pagamento de fornecedor"
+          }
+        },
+        "description": "Payload parcial para atualizar uma transação",
+        "example": {
+          "amount": 200,
+          "description": "Ajuste de valor"
+        }
+      },
+      "TransactionList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Transaction"
+        },
+        "description": "Lista de transações"
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "IN",
+              "OUT"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-07-15T12:00:00.000Z"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-07-15T12:00:00.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "description",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Transação financeira (entrada ou saída)",
+        "example": {
+          "id": 1,
+          "type": "OUT",
+          "amount": 49.9,
+          "description": "Compra de medicamentos",
+          "createdAt": "2026-07-15T12:00:00.000Z",
+          "updatedAt": "2026-07-15T12:00:00.000Z"
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Mensagem de erro legível",
+            "example": "Validation failed"
+          },
+          "details": {
+            "description": "Detalhes estruturados da validação (quando aplicável)"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "description": "Resposta de erro padrão da API"
+      }
+    }
+  }
+}
