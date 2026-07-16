@@ -1,102 +1,147 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getTransactionData } from "@/app/(dashboard)/functions/api-transaction-functions";
+import type { TransactionData } from "@/app/(dashboard)/types/types-transaction";
 import { formatBRL } from "@/lib/utils";
+import { summarizeTransactions } from "../../lib/filter-transactions";
 
-export function KpiCards() {
-	const { data = [], isLoading } = useQuery({
-		queryKey: ["transaction-get"],
-		queryFn: ({ signal }) => getTransactionData({ signal }),
-	});
+type KpiCardsProps = {
+	transactions: TransactionData[];
+	isLoading?: boolean;
+};
 
-	const income = data
-		.filter((tx) => tx.type === "IN")
-		.reduce((sum, tx) => sum + tx.amount, 0);
-	const expense = data
-		.filter((tx) => tx.type === "OUT")
-		.reduce((sum, tx) => sum + tx.amount, 0);
-	const balance = income - expense;
-	const ratio = income > 0 ? Math.min(100, (expense / income) * 100) : 0;
+export function KpiCards({ transactions, isLoading = false }: KpiCardsProps) {
+	const {
+		income,
+		expense,
+		balance,
+		incomeCount,
+		expenseCount,
+		expenseShareOfIncome,
+	} = summarizeTransactions(transactions);
+	const positive = balance >= 0;
 
 	return (
-		<section className="grid gap-3 lg:grid-cols-12">
-			<div className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-linear-to-br from-sky-50 via-white to-teal-50/80 px-6 py-7 sm:px-8 sm:py-8 lg:col-span-7">
+		<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-12">
+			<article className="surface-ticket relative overflow-hidden rounded-[1.5rem] p-6 sm:p-8 md:col-span-2 xl:col-span-7">
 				<div
 					aria-hidden
-					className="pointer-events-none absolute -top-20 -right-12 size-64 rounded-full bg-teal-300/25 blur-3xl"
-				/>
+					className="pointer-events-none absolute -top-10 -right-8 font-display text-[8rem] leading-none font-semibold tracking-tighter text-[oklch(0.2_0.03_250/0.04)] select-none sm:text-[11rem]"
+				>
+					R$
+				</div>
 				<div
 					aria-hidden
-					className="pointer-events-none absolute -bottom-24 -left-10 size-56 rounded-full bg-sky-300/20 blur-3xl"
+					className="absolute top-0 left-0 h-full w-1.5 bg-[var(--lime)]"
 				/>
 
-				<div className="relative flex h-full flex-col justify-between gap-10">
-					<div>
-						<p className="text-[11px] font-medium tracking-[0.22em] text-sky-800/70 uppercase">
-							Saldo em caixa
-						</p>
-						<p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-600">
-							Visão consolidada das entradas e saídas registradas.
-						</p>
+				<div className="relative flex min-h-[12.5rem] flex-col justify-between gap-8 pl-2">
+					<div className="flex flex-wrap items-start justify-between gap-3">
+						<div>
+							<p className="text-[11px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
+								Saldo do período
+							</p>
+							<p className="mt-1 text-[13px] text-muted-foreground">
+								Resultado de entradas menos saídas
+							</p>
+						</div>
+						<span
+							className={`rounded-full px-3 py-1 text-[11px] font-bold tracking-wide uppercase ${
+								positive
+									? "bg-[oklch(0.92_0.08_125)] text-[oklch(0.35_0.1_145)]"
+									: "bg-[oklch(0.93_0.05_30)] text-[oklch(0.45_0.15_28)]"
+							}`}
+						>
+							{positive ? "Saldo positivo" : "Saldo negativo"}
+						</span>
 					</div>
 
 					<div>
 						<p
 							id="saldo-final"
-							className={`text-4xl font-medium tracking-tighter tabular-nums sm:text-5xl md:text-6xl ${
-								balance < 0 ? "text-rose-600" : "text-slate-900"
+							className={`font-display text-[2.75rem] leading-[0.95] font-semibold tracking-tight sm:text-[3.75rem] ${
+								positive ? "text-ink" : "text-[var(--coral)]"
 							}`}
 						>
 							{isLoading ? "—" : formatBRL(balance)}
 						</p>
-						<div className="mt-6">
-							<div className="mb-2 flex items-center justify-between text-[11px] tracking-wide text-slate-500 uppercase">
-								<span>Percentual de saída</span>
-								<span className="tabular-nums">{ratio.toFixed(0)}%</span>
+
+						<div className="mt-7 max-w-md">
+							<div className="mb-2 flex justify-between gap-3 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+								<span>Saídas em relação às entradas</span>
+								<span className="font-mono-num normal-case">
+									{expenseShareOfIncome.toFixed(0)}%
+								</span>
 							</div>
-							<div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80">
+							<div className="relative h-3 overflow-hidden rounded-full bg-[oklch(0.93_0.02_95)]">
 								<div
-									className="h-full rounded-full bg-linear-to-r from-teal-500 to-rose-500 transition-all duration-500"
-									style={{ width: `${ratio}%` }}
+									className="absolute inset-y-0 left-0 rounded-full bg-[var(--night)] transition-all duration-700 ease-out"
+									style={{
+										width: `${Math.max(4, 100 - expenseShareOfIncome)}%`,
+									}}
 								/>
+								<div
+									className="absolute inset-y-0 right-0 rounded-full bg-[var(--coral)]/80 transition-all duration-700 ease-out"
+									style={{ width: `${expenseShareOfIncome}%` }}
+								/>
+							</div>
+							<div className="mt-2 flex justify-between text-[10px] font-medium text-muted-foreground">
+								<span>Mais entradas</span>
+								<span>Mais saídas</span>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
+			</article>
 
-			<div className="grid gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-				<div className="flex flex-col justify-between rounded-3xl border border-emerald-500/15 bg-emerald-50/70 px-5 py-5 dark:bg-emerald-950/30">
-					<p className="text-[11px] font-medium tracking-[0.18em] text-emerald-800/70 uppercase dark:text-emerald-300/70">
-						Entradas
+			<div className="grid gap-4 sm:grid-cols-2 md:col-span-2 xl:col-span-5 xl:grid-cols-1">
+				<article className="group relative overflow-hidden rounded-[1.35rem] bg-[var(--night)] p-6 text-white shadow-[0_16px_40px_-20px_oklch(0.18_0.03_250/0.55)]">
+					<div
+						aria-hidden
+						className="absolute -right-4 -bottom-6 font-display text-[6rem] leading-none text-[var(--lime)]/15 select-none transition-transform duration-500 group-hover:scale-110"
+					>
+						↑
+					</div>
+					<p className="text-[11px] font-bold tracking-[0.18em] text-[var(--lime)] uppercase">
+						Total de entradas
 					</p>
 					<p
 						id="total-entradas"
-						className="mt-8 text-3xl font-medium tracking-tight tabular-nums text-emerald-700 dark:text-emerald-300"
+						className="font-display mt-5 text-[2.1rem] leading-none font-semibold tracking-tight text-on-dark sm:text-[2.35rem]"
 					>
 						{isLoading ? "—" : formatBRL(income)}
 					</p>
-					<p className="mt-2 text-xs text-emerald-800/60 dark:text-emerald-200/50">
-						{data.filter((tx) => tx.type === "IN").length} lançamentos
+					<p className="mt-3 text-[13px] font-medium text-on-dark-muted">
+						<span className="font-mono-num font-semibold text-[var(--lime)]">
+							{incomeCount}
+						</span>{" "}
+						{incomeCount === 1 ? "lançamento" : "lançamentos"} de crédito
 					</p>
-				</div>
+				</article>
 
-				<div className="flex flex-col justify-between rounded-3xl border border-rose-500/15 bg-rose-50/70 px-5 py-5 dark:bg-rose-950/30">
-					<p className="text-[11px] font-medium tracking-[0.18em] text-rose-800/70 uppercase dark:text-rose-300/70">
-						Saídas
+				<article className="group relative overflow-hidden rounded-[1.35rem] border border-[oklch(0.68_0.17_30/0.25)] bg-linear-to-br from-[oklch(0.97_0.03_40)] to-white p-6 shadow-[0_12px_32px_-18px_oklch(0.55_0.18_28/0.35)]">
+					<div
+						aria-hidden
+						className="absolute -right-3 -bottom-8 font-display text-[6rem] leading-none text-[var(--coral)]/15 select-none transition-transform duration-500 group-hover:scale-110"
+					>
+						↓
+					</div>
+					<p className="text-[11px] font-bold tracking-[0.18em] text-[var(--coral)] uppercase">
+						Total de saídas
 					</p>
 					<p
 						id="total-saidas"
-						className="mt-8 text-3xl font-medium tracking-tight tabular-nums text-rose-700 dark:text-rose-300"
+						className="font-display mt-5 text-[2.1rem] leading-none font-semibold tracking-tight text-[var(--coral)] sm:text-[2.35rem]"
 					>
 						{isLoading ? "—" : formatBRL(expense)}
 					</p>
-					<p className="mt-2 text-xs text-rose-800/60 dark:text-rose-200/50">
-						{data.filter((tx) => tx.type === "OUT").length} lançamentos
+					<p className="mt-3 text-[12px] text-muted-foreground">
+						<span className="font-mono-num font-semibold text-ink">
+							{expenseCount}
+						</span>{" "}
+						{expenseCount === 1 ? "lançamento" : "lançamentos"} de débito
 					</p>
-				</div>
+				</article>
 			</div>
-		</section>
+		</div>
 	);
 }
