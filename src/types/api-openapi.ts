@@ -1,5 +1,5 @@
 /**
- * Tipagem gerada a partir do OpenAPI (`bun run openapi:generate`).
+ * Tipagem gerada a partir do OpenAPI (`npm run openapi:generate`).
  *
  * Preferência no app:
  * - Validação runtime: schemas Zod em `transaction.schema.ts`

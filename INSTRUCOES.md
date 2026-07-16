@@ -10,25 +10,72 @@ Banco: **SQLite** via **Prisma**.
 
 ## Como rodar
 
-Requisitos: **Node.js 20+** e **Bun** (ou npm/pnpm, se preferir).
+Requisitos: **Node.js 20+**.
+
+Gerenciador de pacotes: **npm** (principal). Também funciona com **yarn** ou **bun**.
 
 Na raiz do projeto:
 
-```bash
-# 1. instalar dependências
-bun install
+### 1. Instalar dependências
 
-# 2. variáveis de ambiente: renomear o exemplo para .env
+```bash
+# npm (principal)
+npm install
+
+# yarn
+yarn install
+
+# bun
+bun install
+```
+
+### 2. Variáveis de ambiente
+
+Há um `env.example` no repositório. Renomeie (ou copie) para `.env`:
+
+```bash
 cp env.example .env
 # (ou: mv env.example .env)
+```
 
-# 3. aplicar migrations e gerar o client do Prisma
+As variáveis são validadas com Zod em `src/lib/env.ts`. Se pular esse passo, o fallback `DATABASE_URL="file:./dev.db"` (SQLite local) é aplicado e o Prisma continua funcionando.
+
+### 3. Aplicar migrations e gerar o client do Prisma
+
+```bash
+# npm (principal)
+npx prisma migrate dev
+
+# yarn
+yarn prisma migrate dev
+
+# bun
 bunx prisma migrate dev
+```
 
-# 4. (opcional) popular com os dados de exemplo do desafio
+### 4. Popular com os dados de exemplo do desafio
+
+```bash
+# npm (principal)
+npx prisma db seed
+
+# yarn
+yarn prisma db seed
+
+# bun
 bunx prisma db seed
+```
 
-# 5. subir a aplicação
+### 5. Subir a aplicação
+
+```bash
+# npm (principal)
+npm run dev
+
+# yarn
+yarn dev
+
+# bun
 bun run dev
 ```
 
@@ -43,17 +90,14 @@ Abra no navegador: [http://localhost:3000](http://localhost:3000)
 A documentação é gerada a partir dos schemas Zod (Prisma Zod Generator + validação de domínio). Para regenerar o arquivo estático e os tipos TS:
 
 ```bash
+# npm (principal)
+npm run openapi:generate
+
+# yarn
+yarn openapi:generate
+
+# bun
 bun run openapi:generate
-```
-
-Se não usar Bun:
-
-```bash
-npm install
-cp env.example .env
-npx prisma migrate dev
-npx prisma db seed
-npm run dev
 ```
 
 ---
@@ -74,7 +118,7 @@ Filtro em `tipo = 'saida'` e ordenação por `valor DESC` (maior → menor).
 
 ---
 
-## Como estruturei (opcional)
+## Como estruturei
 
 Separei em camadas simples:
 

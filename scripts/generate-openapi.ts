@@ -1,7 +1,9 @@
 /**
- * Gera `public/openapi.json` e tipos TypeScript em `src/types/openapi.d.ts`.
+ * Gera `public/openapi.json` a partir dos schemas Zod.
  *
  * Uso:
+ *   npm run openapi:generate
+ *   yarn openapi:generate
  *   bun run openapi:generate
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -19,5 +21,5 @@ writeFileSync(outJson, `${JSON.stringify(document, null, 2)}\n`, "utf8");
 
 console.log(`✓ OpenAPI written to ${outJson}`);
 console.log(
-	"  Next: bunx openapi-typescript public/openapi.json -o src/types/openapi.d.ts",
+	"  Next: npx openapi-typescript public/openapi.json -o src/types/openapi.d.ts",
 );
