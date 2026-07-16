@@ -120,7 +120,14 @@ docker compose up --build -d
 
 A app sobe em [http://localhost:3000](http://localhost:3000).
 
-No start do container rodam `prisma migrate deploy` e depois `npm start`. O `dev.db` (SQLite) vai embutido na imagem.
+No start do container rodam, nesta ordem:
+
+1. `prisma migrate dev`
+2. `prisma generate`
+3. `prisma db seed`
+4. `npm start`
+
+O `dev.db` (SQLite) vai embutido na imagem.
 
 ```bash
 # logs

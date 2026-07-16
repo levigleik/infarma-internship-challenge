@@ -1,9 +1,17 @@
 #!/bin/sh
 set -e
 
-# Garante schema alinhado às migrations (dev.db já pode vir com dados de exemplo)
-echo "→ prisma migrate deploy"
-npx prisma migrate deploy
+# Mesmo fluxo do INSTRUCOES (local), no boot do container.
+# CI=true evita prompts interativos do `migrate dev`.
+
+echo "→ prisma migrate dev"
+CI=true npx prisma migrate dev
+
+echo "→ prisma generate"
+npx prisma generate
+
+echo "→ prisma db seed"
+npx prisma db seed
 
 echo "→ starting app"
 exec "$@"

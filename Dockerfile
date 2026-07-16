@@ -55,7 +55,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./
 COPY --from=builder --chown=nextjs:nodejs /app/dev.db ./dev.db
 COPY --chown=nextjs:nodejs docker/entrypoint.sh /entrypoint.sh
 
-RUN chmod +x /entrypoint.sh
+# SQLite precisa escrever journal/WAL no diretório do arquivo
+RUN chmod +x /entrypoint.sh \
+	&& chown -R nextjs:nodejs /app
 
 USER nextjs
 EXPOSE 3000
