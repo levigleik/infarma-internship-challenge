@@ -6,6 +6,10 @@ import {
 } from "./transaction.schema";
 import { transactionService } from "./transaction.service";
 
+function isNotFoundError(error: unknown): boolean {
+	return error instanceof Error && error.message.includes("not found");
+}
+
 export async function createTransaction(request: Request) {
 	try {
 		const body = await request.json();
@@ -18,6 +22,7 @@ export async function createTransaction(request: Request) {
 			);
 		}
 
+		// create via prisma.$transaction (service)
 		const transaction = await transactionService.create({
 			data: parsed.data,
 		});
@@ -103,17 +108,7 @@ export async function updateTransaction(
 			);
 		}
 
-		const existing = await transactionService.findOne({
-			where: { id: transactionId },
-		});
-
-		if (!existing) {
-			return NextResponse.json(
-				{ error: "Transaction not found" },
-				{ status: 404 },
-			);
-		}
-
+		// find + update atômicos em prisma.$transaction
 		const transaction = await transactionService.update({
 			where: { id: transactionId },
 			data: parsed.data,
@@ -121,6 +116,13 @@ export async function updateTransaction(
 
 		return NextResponse.json(transaction);
 	} catch (error) {
+		if (isNotFoundError(error)) {
+			return NextResponse.json(
+				{ error: "Transaction not found" },
+				{ status: 404 },
+			);
+		}
+
 		console.error("updateTransaction error:", error);
 		return NextResponse.json(
 			{ error: "Failed to update transaction" },
@@ -141,16 +143,14 @@ export async function deleteTransaction(
 			return NextResponse.json({ error: "Invalid id" }, { status: 400 });
 		}
 
+		// find + delete atômicos em prisma.$transaction
 		const transaction = await transactionService.deleteOne({
 			where: { id: transactionId },
 		});
 
 		return NextResponse.json(transaction);
 	} catch (error) {
-		const message =
-			error instanceof Error ? error.message : "Failed to delete transaction";
-
-		if (message.includes("not found")) {
+		if (isNotFoundError(error)) {
 			return NextResponse.json(
 				{ error: "Transaction not found" },
 				{ status: 404 },
