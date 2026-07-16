@@ -58,12 +58,14 @@ export function FormTransactionData({
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["transaction-get"] });
-			toast.success(isEditing ? "Transação atualizada" : "Transação criada");
+			toast.success(
+				isEditing ? "Lançamento atualizado" : "Lançamento registrado",
+			);
 			form.reset({ type: "IN", amount: undefined, description: "" });
 			onSuccess?.();
 		},
 		onError: () => {
-			toast.error("Não foi possível salvar a transação");
+			toast.error("Não foi possível salvar o lançamento");
 		},
 	});
 
@@ -72,22 +74,22 @@ export function FormTransactionData({
 			id="transaction-form"
 			autoComplete="off"
 			onSubmit={form.handleSubmit((data) => mutateAsync(data))}
-			className="flex flex-col gap-5"
+			className="flex flex-1 flex-col gap-6"
 		>
-			<FieldGroup className="gap-4">
-				<div className="grid gap-4 sm:grid-cols-2">
+			<FieldGroup className="gap-5">
+				<div className="grid gap-5 sm:grid-cols-2">
 					<FormFieldSelect
 						control={form.control}
 						name="type"
 						label="Tipo"
 						options={typeOptions}
-						placeholder="Selecione"
+						placeholder="Selecione o tipo"
 						disabled={isPending}
 					/>
 					<FormFieldNumber
 						control={form.control}
 						name="amount"
-						label="Valor"
+						label="Valor (R$)"
 						placeholder="0,00"
 						min={0.01}
 						step={0.01}
@@ -98,17 +100,27 @@ export function FormTransactionData({
 					control={form.control}
 					name="description"
 					label="Descrição"
-					placeholder="Ex.: compra de estoque, frete, venda..."
+					placeholder="Ex.: frete, estoque, recebimento de cliente"
 					disabled={isPending}
 				/>
 			</FieldGroup>
 
-			<div className="flex items-center justify-between gap-3 border-t border-border/70 pt-4">
-				<p className="text-xs text-muted-foreground">
-					{isEditing ? `Editando #${editingTransaction?.id}` : "Lançamento rápido"}
+			<div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-[oklch(0.2_0.03_250/0.12)] pt-5">
+				<p className="max-w-[16rem] text-[12px] leading-snug text-muted-foreground">
+					{isEditing
+						? `Editando lançamento #${editingTransaction?.id}`
+						: "Campos obrigatórios com validação automática"}
 				</p>
-				<Button type="submit" disabled={isPending} className="min-w-28">
-					{isPending ? "Salvando..." : isEditing ? "Atualizar" : "Registrar"}
+				<Button
+					type="submit"
+					disabled={isPending}
+					className="min-w-[10rem] rounded-full bg-[var(--night)] px-6 font-semibold text-white shadow-[0_8px_24px_-8px_oklch(0.18_0.03_250/0.55)] hover:bg-[var(--night)]/90 hover:text-white"
+				>
+					{isPending
+						? "Salvando…"
+						: isEditing
+							? "Salvar alterações"
+							: "Registrar lançamento"}
 				</Button>
 			</div>
 		</form>

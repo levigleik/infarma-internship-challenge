@@ -58,7 +58,7 @@ export function FormFieldSelect<T extends FieldValues>({
 							id={field.name}
 							disabled={disabled}
 							aria-invalid={fieldState.invalid}
-							className="w-full"
+							className="h-10 w-full"
 						>
 							<SelectValue placeholder={placeholder} />
 						</SelectTrigger>

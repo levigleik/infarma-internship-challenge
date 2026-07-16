@@ -1,61 +1,73 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getTransactionData } from "@/app/(dashboard)/functions/api-transaction-functions";
+import type { TransactionData } from "@/app/(dashboard)/types/types-transaction";
 import { formatBRL } from "@/lib/utils";
 
-export function BiggestExpenseCard() {
-	const { data = [], isLoading } = useQuery({
-		queryKey: ["transaction-get"],
-		queryFn: ({ signal }) => getTransactionData({ signal }),
-	});
+type BiggestExpenseCardProps = {
+	transactions: TransactionData[];
+	isLoading?: boolean;
+};
 
-	const outs = data.filter((tx) => tx.type === "OUT");
+export function BiggestExpenseCard({
+	transactions,
+	isLoading = false,
+}: BiggestExpenseCardProps) {
+	const outs = transactions.filter((tx) => tx.type === "OUT");
 	const biggest = outs.reduce<(typeof outs)[number] | null>(
 		(max, tx) => (!max || tx.amount > max.amount ? tx : max),
 		null,
 	);
-	const share =
-		biggest && outs.length
-			? (biggest.amount / outs.reduce((s, tx) => s + tx.amount, 0)) * 100
-			: 0;
+	const totalOut = outs.reduce((s, tx) => s + tx.amount, 0);
+	const share = biggest && totalOut > 0 ? (biggest.amount / totalOut) * 100 : 0;
 
 	return (
-		<article className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-rose-200/80 bg-linear-to-br from-rose-50 via-white to-orange-50/70 p-5 sm:p-6">
+		<article className="relative flex h-full min-h-[22rem] flex-col overflow-hidden rounded-[1.5rem] bg-[oklch(0.42_0.14_28)] p-6 text-white shadow-[0_20px_50px_-24px_oklch(0.4_0.14_28/0.55)] sm:p-7">
 			<div
 				aria-hidden
-				className="pointer-events-none absolute -top-16 right-0 size-48 rounded-full bg-rose-300/30 blur-3xl"
-			/>
-			<div
-				aria-hidden
-				className="pointer-events-none absolute -bottom-20 left-0 size-44 rounded-full bg-orange-200/40 blur-3xl"
+				className="pointer-events-none absolute inset-0 opacity-[0.08]"
+				style={{
+					backgroundImage:
+						"repeating-linear-gradient(-32deg, transparent, transparent 12px, white 12px, white 13px)",
+				}}
 			/>
 
 			<div className="relative">
-				<p className="text-[11px] font-medium tracking-[0.22em] text-rose-800/70 uppercase">
-					Maior gasto
+				<div className="inline-flex items-center gap-2 rounded-full bg-black/25 px-3 py-1">
+					<span className="size-1.5 rounded-full bg-white" />
+					<p className="text-[10px] font-bold tracking-[0.18em] text-white uppercase">
+						Destaque de despesa
+					</p>
+				</div>
+				<p className="font-display mt-5 text-[1.65rem] leading-[1.15] font-semibold tracking-tight text-white sm:text-[1.85rem]">
+					Maior saída
+					<br />
+					<span className="italic text-white">do período filtrado</span>
 				</p>
-				<p className="mt-3 max-w-[16rem] text-sm leading-relaxed text-slate-600">
-					A saída que mais pesou no caixa até agora.
+				<p className="mt-2 max-w-[16rem] text-[13px] leading-relaxed font-medium text-white">
+					Identifica o lançamento de despesa com maior valor no recorte atual.
 				</p>
 			</div>
 
 			<div className="relative mt-auto pt-10">
 				{isLoading ? (
-					<p className="text-sm text-slate-500">Carregando...</p>
+					<div className="space-y-3">
+						<div className="h-3 w-20 animate-pulse rounded bg-white/40" />
+						<div className="h-12 w-44 animate-pulse rounded bg-white/30" />
+					</div>
 				) : biggest ? (
 					<>
-						<p className="text-[11px] tracking-[0.18em] text-rose-700/60 uppercase">
+						<p className="text-[11px] font-bold tracking-[0.14em] text-white uppercase">
 							Valor
 						</p>
-						<p className="mt-2 text-4xl font-medium tracking-tighter tabular-nums text-rose-700 sm:text-5xl">
+						<p className="font-display mt-2 text-[2.6rem] leading-none font-semibold tracking-tight text-white sm:text-[3rem]">
 							{formatBRL(biggest.amount)}
 						</p>
-						<div className="mt-6 border-t border-rose-200/70 pt-5">
-							<p className="text-base font-medium text-slate-900">
+
+						<div className="mt-6 rounded-2xl border border-white/30 bg-black/25 p-4">
+							<p className="text-[15px] font-semibold tracking-tight text-white">
 								{biggest.description}
 							</p>
-							<div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+							<div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-medium text-white">
 								<span>
 									{new Date(biggest.createdAt).toLocaleDateString("pt-BR", {
 										day: "2-digit",
@@ -63,20 +75,28 @@ export function BiggestExpenseCard() {
 										year: "numeric",
 									})}
 								</span>
-								<span className="tabular-nums">
+								<span className="text-white/60">·</span>
+								<span className="font-mono-num">
 									{share.toFixed(0)}% das saídas
 								</span>
-								<span>#{biggest.id}</span>
+								<span className="text-white/60">·</span>
+								<span className="font-mono-num">#{biggest.id}</span>
+							</div>
+							<div className="mt-4 h-1.5 overflow-hidden rounded-full bg-black/30">
+								<div
+									className="h-full rounded-full bg-white transition-all duration-700"
+									style={{ width: `${Math.min(100, share)}%` }}
+								/>
 							</div>
 						</div>
 					</>
 				) : (
-					<div className="rounded-2xl border border-dashed border-rose-200 bg-white/60 px-4 py-8 text-center">
-						<p className="text-sm text-slate-600">
-							Nenhuma saída registrada ainda.
+					<div className="rounded-2xl border border-dashed border-white/45 bg-black/20 px-5 py-10 text-center">
+						<p className="text-sm font-semibold text-white">
+							Nenhuma saída neste recorte
 						</p>
-						<p className="mt-1 text-xs text-slate-500">
-							Quando houver, o maior gasto aparece aqui.
+						<p className="mt-1 text-[12px] font-medium text-white">
+							Quando houver despesas filtradas, o maior valor será exibido aqui.
 						</p>
 					</div>
 				)}

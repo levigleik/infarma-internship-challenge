@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
 	flexRender,
 	getCoreRowModel,
@@ -10,10 +10,7 @@ import {
 } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import {
-	deleteTransactionData,
-	getTransactionData,
-} from "@/app/(dashboard)/functions/api-transaction-functions";
+import { deleteTransactionData } from "@/app/(dashboard)/functions/api-transaction-functions";
 import type { TransactionData } from "@/app/(dashboard)/types/types-transaction";
 import {
 	Table,
@@ -27,7 +24,15 @@ import { getTransactionColumns } from "../columns/columns-table-transaction";
 import { ModalDeleteTransaction } from "../modal/modal-delete-transaction";
 import { ModalEditTransaction } from "../modal/modal-edit-transaction";
 
-export function TableTransaction() {
+type TableTransactionProps = {
+	transactions: TransactionData[];
+	isLoading?: boolean;
+};
+
+export function TableTransaction({
+	transactions,
+	isLoading = false,
+}: TableTransactionProps) {
 	const queryClient = useQueryClient();
 	const [sorting, setSorting] = useState<SortingState>([
 		{ id: "createdAt", desc: true },
@@ -41,21 +46,16 @@ export function TableTransaction() {
 	const [editOpen, setEditOpen] = useState(false);
 	const [deleteOpen, setDeleteOpen] = useState(false);
 
-	const { data = [], isLoading } = useQuery({
-		queryKey: ["transaction-get"],
-		queryFn: ({ signal }) => getTransactionData({ signal }),
-	});
-
 	const { mutate: deleteTransaction, isPending: isDeleting } = useMutation({
 		mutationFn: (id: number) => deleteTransactionData(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["transaction-get"] });
-			toast.success("Transação removida");
+			toast.success("Lançamento excluído");
 			setDeleteOpen(false);
 			setDeletingTransaction(undefined);
 		},
 		onError: () => {
-			toast.error("Não foi possível remover a transação");
+			toast.error("Não foi possível excluir o lançamento");
 		},
 	});
 
@@ -75,7 +75,7 @@ export function TableTransaction() {
 	);
 
 	const table = useReactTable({
-		data,
+		data: transactions,
 		columns,
 		state: { sorting },
 		onSortingChange: setSorting,
@@ -84,67 +84,102 @@ export function TableTransaction() {
 	});
 
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="overflow-hidden rounded-3xl border bg-card/80 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
-				<Table>
-					<TableHeader className="bg-muted/40">
-						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id} className="hover:bg-transparent">
-								{headerGroup.headers.map((header) => (
-									<TableHead
-										key={header.id}
-										style={{ width: header.getSize() }}
-										className="h-11 px-4"
-									>
-										{header.isPlaceholder
-											? null
-											: flexRender(
-													header.column.columnDef.header,
-													header.getContext(),
-												)}
-									</TableHead>
-								))}
-							</TableRow>
-						))}
-					</TableHeader>
-					<TableBody>
+		<div className="flex flex-col gap-3">
+			<div className="surface-ticket overflow-hidden rounded-[1.35rem]">
+				<div className="flex items-center justify-between gap-3 border-b border-dashed border-[oklch(0.2_0.03_250/0.12)] bg-[var(--night)] px-5 py-3.5 text-on-dark">
+					<p className="text-[13px] font-medium">
 						{isLoading ? (
-							<TableRow>
-								<TableCell
-									colSpan={columns.length}
-									className="h-28 px-4 text-center text-muted-foreground"
-								>
-									Carregando...
-								</TableCell>
-							</TableRow>
-						) : table.getRowModel().rows.length === 0 ? (
-							<TableRow>
-								<TableCell
-									colSpan={columns.length}
-									className="h-28 px-4 text-center text-muted-foreground"
-								>
-									Nenhuma transação ainda — registre a primeira ao lado.
-								</TableCell>
-							</TableRow>
+							"Carregando lançamentos…"
 						) : (
-							table.getRowModel().rows.map((row) => (
+							<>
+								<span className="font-mono-num font-bold text-[var(--lime)]">
+									{transactions.length}
+								</span>{" "}
+								<span className="text-on-dark-muted">
+									{transactions.length === 1
+										? "lançamento listado"
+										: "lançamentos listados"}
+								</span>
+							</>
+						)}
+					</p>
+					<p className="hidden text-[11px] font-medium text-on-dark-muted sm:block">
+						Ordenação pelo cabeçalho da coluna
+					</p>
+				</div>
+
+				<div className="overflow-x-auto">
+					<Table>
+						<TableHeader>
+							{table.getHeaderGroups().map((headerGroup) => (
 								<TableRow
-									key={row.id}
-									className={`group/row ${isDeleting ? "opacity-60" : ""}`}
+									key={headerGroup.id}
+									className="border-[oklch(0.2_0.03_250/0.08)] hover:bg-transparent"
 								>
-									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id} className="px-4 py-3.5">
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext(),
-											)}
-										</TableCell>
+									{headerGroup.headers.map((header) => (
+										<TableHead
+											key={header.id}
+											style={{ width: header.getSize() }}
+											className="h-12 bg-[oklch(0.96_0.015_95)] px-5"
+										>
+											{header.isPlaceholder
+												? null
+												: flexRender(
+														header.column.columnDef.header,
+														header.getContext(),
+													)}
+										</TableHead>
 									))}
 								</TableRow>
-							))
-						)}
-					</TableBody>
-				</Table>
+							))}
+						</TableHeader>
+						<TableBody>
+							{isLoading ? (
+								<TableRow className="hover:bg-transparent">
+									<TableCell
+										colSpan={columns.length}
+										className="h-32 px-5 text-center text-sm text-muted-foreground"
+									>
+										Carregando histórico…
+									</TableCell>
+								</TableRow>
+							) : table.getRowModel().rows.length === 0 ? (
+								<TableRow className="hover:bg-transparent">
+									<TableCell
+										colSpan={columns.length}
+										className="h-40 px-5 text-center"
+									>
+										<p className="font-display text-lg font-semibold text-ink">
+											Nenhum lançamento encontrado
+										</p>
+										<p className="mt-1 text-[13px] text-muted-foreground">
+											Ajuste os filtros ou registre um novo movimento no
+											formulário.
+										</p>
+									</TableCell>
+								</TableRow>
+							) : (
+								table.getRowModel().rows.map((row, i) => (
+									<TableRow
+										key={row.id}
+										className={`group/row border-[oklch(0.2_0.03_250/0.06)] transition-colors hover:bg-[oklch(0.96_0.03_125/0.35)] ${
+											isDeleting ? "opacity-60" : ""
+										} ${i % 2 === 1 ? "bg-[oklch(0.98_0.01_95)]" : ""}`}
+									>
+										{row.getVisibleCells().map((cell) => (
+											<TableCell key={cell.id} className="px-5 py-4">
+												{flexRender(
+													cell.column.columnDef.cell,
+													cell.getContext(),
+												)}
+											</TableCell>
+										))}
+									</TableRow>
+								))
+							)}
+						</TableBody>
+					</Table>
+				</div>
 			</div>
 
 			<ModalEditTransaction
