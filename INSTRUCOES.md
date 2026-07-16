@@ -4,13 +4,13 @@
 
 **TypeScript** (com **Next.js** no front e nas rotas de API).
 
-Banco: **SQLite** via **Prisma**.
+Banco: **PostgreSQL** via **Prisma** (adapter `pg` — pronto para Vercel).
 
 ---
 
 ## Como rodar (local)
 
-Requisitos: **Node.js 20+**.
+Requisitos: **Node.js 20+** e **PostgreSQL** (via Docker Compose ou instância própria).
 
 Gerenciador de pacotes: **npm**. Também funciona com **yarn** ou **bun**.
 
@@ -38,9 +38,28 @@ cp env.example .env
 # (ou: mv env.example .env)
 ```
 
-As variáveis são validadas com Zod em `src/lib/env.ts`. Se pular esse passo, o fallback `DATABASE_URL="file:./dev.db"` (SQLite local) é aplicado e o Prisma continua funcionando.
+As variáveis são validadas com Zod em `src/lib/env.ts`.  
+Se omitir `DATABASE_URL`, usa o default local:
 
-### 3. Aplicar migrations
+`postgresql://infarma:infarma@localhost:5432/infarma?schema=public`
+
+### 3. Subir o PostgreSQL (Docker)
+
+```bash
+# npm
+npm run docker:db
+
+# yarn
+yarn docker:db
+
+# bun
+bun run docker:db
+
+# ou:
+docker compose up -d db
+```
+
+### 4. Aplicar migrations
 
 ```bash
 # npm
@@ -53,7 +72,7 @@ yarn prisma migrate dev
 bunx prisma migrate dev
 ```
 
-### 4. Gerar o client do Prisma (e schemas Zod) — **não pule esta etapa**
+### 5. Gerar o client do Prisma (e schemas Zod) — **não pule esta etapa**
 
 Gera o client em `prisma/generated` e os schemas Zod usados pela API/validação.
 
@@ -68,7 +87,7 @@ yarn prisma generate
 bunx prisma generate
 ```
 
-### 5. Popular com os dados de exemplo do desafio
+### 6. Popular com os dados de exemplo do desafio
 
 ```bash
 # npm
@@ -81,7 +100,7 @@ yarn prisma db seed
 bunx prisma db seed
 ```
 
-### 6. Subir a aplicação
+### 7. Subir a aplicação
 
 ```bash
 # npm
@@ -98,11 +117,9 @@ Abra no navegador: [http://localhost:3000](http://localhost:3000)
 
 ---
 
-## Como rodar (Docker)
+## Como rodar (Docker completo — app + Postgres)
 
 Requisitos: **Docker** e **Docker Compose**.
-
-Na raiz do projeto:
 
 ```bash
 # npm
@@ -114,34 +131,62 @@ yarn docker:up
 # bun
 bun run docker:up
 
-# ou direto:
+# ou:
 docker compose up --build -d
 ```
 
 A app sobe em [http://localhost:3000](http://localhost:3000).
 
-No start do container rodam, nesta ordem:
+No start do container da app:
 
-1. `prisma migrate dev`
+1. `prisma migrate deploy`
 2. `prisma generate`
 3. `prisma db seed`
 4. `npm start`
 
-O `dev.db` (SQLite) vai embutido na imagem.
-
 ```bash
 # logs
 npm run docker:logs
-# yarn docker:logs
-# bun run docker:logs
 
 # parar
 npm run docker:down
-# yarn docker:down
-# bun run docker:down
 ```
 
-### Documentação da API (OpenAPI / Swagger)
+---
+
+## Deploy na Vercel
+
+1. Conecte o repositório e use esta branch.
+2. Crie um banco Postgres (Neon, Vercel Postgres, Supabase, etc.).
+3. Em **Settings → Environment Variables**, defina:
+
+   - `DATABASE_URL` = connection string do provedor (com `sslmode=require` se necessário)
+
+4. Build Command (padrão do `package.json`):
+
+   ```bash
+   prisma generate && next build
+   ```
+
+   (`postinstall` também roda `prisma generate`.)
+
+5. Após o primeiro deploy (ou via CLI), aplique migrations e seed:
+
+   ```bash
+   # com DATABASE_URL de produção no ambiente
+   npx prisma migrate deploy
+   npx prisma db seed
+   ```
+
+   Ou configure um comando de build que inclua migrate (se preferir):
+
+   ```bash
+   prisma migrate deploy && prisma generate && next build
+   ```
+
+---
+
+## Documentação da API (OpenAPI / Swagger)
 
 - Spec JSON: [http://localhost:3000/api/openapi](http://localhost:3000/api/openapi)
 - UI moderna (Scalar): [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
@@ -150,9 +195,6 @@ npm run docker:down
 A documentação interativa (`/api-docs`, `/swagger`) usa o spec gerado em runtime a partir dos schemas Zod (`GET /api/openapi`).
 
 Opcional — gerar artefatos estáticos (não versionados; estão no `.gitignore`):
-
-- `public/openapi.json`
-- `src/types/openapi.d.ts`
 
 ```bash
 # npm
@@ -187,7 +229,7 @@ Filtro em `tipo = 'saida'` e ordenação por `valor DESC` (maior → menor).
 
 Separei em camadas simples:
 
-1. **Banco** – model `Transaction` no Prisma (`IN` / `OUT`, valor, descrição).
+1. **Banco** – model `Transaction` no Prisma (`IN` / `OUT`, valor, descrição) em **PostgreSQL**.
 2. **API** – CRUD em `/api/transaction` com validação Zod (valor > 0 e descrição obrigatória).
 3. **Front** – dashboard com:
    - saldo final (entradas − saídas)

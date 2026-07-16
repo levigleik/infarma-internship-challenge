@@ -4,26 +4,31 @@
 	"private": true,
 	"scripts": {
 		"dev": "next dev",
-		"build": "next build",
+		"build": "prisma generate && next build",
 		"start": "next start",
+		"postinstall": "prisma generate",
+		"db:migrate": "prisma migrate dev",
+		"db:deploy": "prisma migrate deploy",
+		"db:seed": "prisma db seed",
+		"db:generate": "prisma generate",
 		"openapi:generate": "tsx scripts/generate-openapi.ts && openapi-typescript public/openapi.json -o src/types/openapi.d.ts",
 		"openapi:types": "openapi-typescript public/openapi.json -o src/types/openapi.d.ts",
 		"docker:build": "docker compose build",
 		"docker:up": "docker compose up --build -d",
 		"docker:down": "docker compose down",
-		"docker:logs": "docker compose logs -f app"
+		"docker:logs": "docker compose logs -f app",
+		"docker:db": "docker compose up -d db"
 	},
 	"type": "module",
 	"dependencies": {
 		"@base-ui/react": "^1.6.0",
 		"@hookform/resolvers": "^5.4.0",
-		"@prisma/adapter-better-sqlite3": "^7.8.0",
+		"@prisma/adapter-pg": "^7.8.0",
 		"@prisma/client": "^7.8.0",
 		"@scalar/nextjs-api-reference": "^0.11.10",
 		"@tanstack/react-query": "^5.101.2",
 		"@tanstack/react-table": "^8.21.3",
 		"axios": "^1.18.1",
-		"better-sqlite3": "^12.11.1",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
 		"cmdk": "^1.1.1",
@@ -32,6 +37,7 @@
 		"lucide-react": "^1.24.0",
 		"next": "16.2.10",
 		"next-themes": "^0.4.6",
+		"pg": "^8.22.0",
 		"react": "19.2.4",
 		"react-day-picker": "^10.0.1",
 		"react-dom": "19.2.4",
@@ -47,6 +53,7 @@
 		"@biomejs/biome": "2.5.4",
 		"@tailwindcss/postcss": "^4",
 		"@types/node": "^20",
+		"@types/pg": "^8.20.0",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
 		"openapi-typescript": "^7.13.0",
@@ -61,7 +68,6 @@
 		"unrs-resolver"
 	],
 	"trustedDependencies": [
-		"better-sqlite3",
 		"sharp",
 		"unrs-resolver"
 	]

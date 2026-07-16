@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Next.js 16 + Prisma 7 + better-sqlite3 (nativo)
-# multi-stage: build isolado, runtime enxuto o suficiente para demo/entrevista
+# Next.js 16 + Prisma 7 + PostgreSQL (adapter-pg)
 
 FROM node:22-bookworm-slim AS base
 RUN apt-get update -y \
@@ -9,26 +8,20 @@ RUN apt-get update -y \
 	&& rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
-# --- dependências (cache de layer do npm ci) ---
+# --- dependências ---
 FROM base AS deps
-RUN apt-get update -y \
-	&& apt-get install -y --no-install-recommends python3 make g++ \
-	&& rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 RUN npm ci
 
 # --- build ---
 FROM base AS builder
-RUN apt-get update -y \
-	&& apt-get install -y --no-install-recommends python3 make g++ \
-	&& rm -rf /var/lib/apt/lists/*
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV DATABASE_URL=file:./dev.db
+# generate não precisa de DB real; URL só para validação do env no build se necessário
+ENV DATABASE_URL=postgresql://infarma:infarma@db:5432/infarma?schema=public
 
-# generate (client Prisma + schemas Zod) e build Next
 RUN npx prisma generate && npm run build
 
 # --- runtime ---
@@ -37,8 +30,7 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-# SQLite no container (dev.db versionado / seed de exemplo)
-ENV DATABASE_URL=file:./dev.db
+ENV DATABASE_URL=postgresql://infarma:infarma@db:5432/infarma?schema=public
 
 RUN groupadd --system --gid 1001 nodejs \
 	&& useradd --system --uid 1001 --gid nodejs nextjs
@@ -52,10 +44,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./
 COPY --from=builder --chown=nextjs:nodejs /app/src ./src
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./
 COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./
-COPY --from=builder --chown=nextjs:nodejs /app/dev.db ./dev.db
 COPY --chown=nextjs:nodejs docker/entrypoint.sh /entrypoint.sh
 
-# SQLite precisa escrever journal/WAL no diretório do arquivo
 RUN chmod +x /entrypoint.sh \
 	&& chown -R nextjs:nodejs /app
 

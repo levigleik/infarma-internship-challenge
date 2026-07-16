@@ -1,11 +1,9 @@
 #!/bin/sh
 set -e
 
-# Mesmo fluxo do INSTRUCOES (local), no boot do container.
-# CI=true evita prompts interativos do `migrate dev`.
-
-echo "→ prisma migrate dev"
-CI=true npx prisma migrate dev
+# Aguarda o Postgres (docker compose healthcheck já cobre o happy path)
+echo "→ prisma migrate deploy"
+npx prisma migrate deploy
 
 echo "→ prisma generate"
 npx prisma generate

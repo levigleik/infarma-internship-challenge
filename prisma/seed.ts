@@ -1,4 +1,3 @@
-import { Prisma } from "@prisma/client/extension";
 import { prisma } from "../src/lib/prisma";
 
 const dataTransactions = [
@@ -12,9 +11,9 @@ const parseTransactionType = (type: string) =>
 	type === "entrada" ? "IN" : "OUT";
 
 async function main() {
-	console.log("🌱 Iniciando seed de produção...");
+	console.log("🌱 Iniciando seed...");
 
-	console.log("-> Inserindo Dados...");
+	console.log("-> Inserindo dados de exemplo...");
 	for (const data of dataTransactions) {
 		await prisma.transaction.upsert({
 			where: { id: data.id },
@@ -24,13 +23,23 @@ async function main() {
 				description: data.descricao,
 			},
 			create: {
+				id: data.id,
 				type: parseTransactionType(data.tipo),
 				amount: data.valor,
 				description: data.descricao,
 			},
 		});
 	}
-	console.log("Seed de produção finalizado! 🌱");
+
+	// Ajusta a sequence do SERIAL após inserts com id fixo (PostgreSQL)
+	await prisma.$executeRawUnsafe(`
+		SELECT setval(
+			pg_get_serial_sequence('"Transaction"', 'id'),
+			COALESCE((SELECT MAX(id) FROM "Transaction"), 1)
+		);
+	`);
+
+	console.log("Seed finalizado! 🌱");
 }
 
 main()

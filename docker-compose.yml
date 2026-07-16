@@ -1,16 +1,39 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: infarma-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: infarma
+      POSTGRES_PASSWORD: infarma
+      POSTGRES_DB: infarma
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U infarma -d infarma"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   app:
     build:
       context: .
       dockerfile: Dockerfile
     image: infarma-app:local
     container_name: infarma-app
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "3000:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: 0.0.0.0
-      # SQLite embutido na imagem (dev.db versionado com dados de exemplo)
-      DATABASE_URL: file:./dev.db
+      DATABASE_URL: postgresql://infarma:infarma@db:5432/infarma?schema=public
     restart: unless-stopped
+
+volumes:
+  pgdata:
