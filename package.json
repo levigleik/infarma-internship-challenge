@@ -7,7 +7,11 @@
 		"build": "next build",
 		"start": "next start",
 		"openapi:generate": "tsx scripts/generate-openapi.ts && openapi-typescript public/openapi.json -o src/types/openapi.d.ts",
-		"openapi:types": "openapi-typescript public/openapi.json -o src/types/openapi.d.ts"
+		"openapi:types": "openapi-typescript public/openapi.json -o src/types/openapi.d.ts",
+		"docker:build": "docker compose build",
+		"docker:up": "docker compose up --build -d",
+		"docker:down": "docker compose down",
+		"docker:logs": "docker compose logs -f app"
 	},
 	"type": "module",
 	"dependencies": {

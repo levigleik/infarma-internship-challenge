@@ -1,36 +1,30 @@
 /**
- * Tipagem gerada a partir do OpenAPI (`npm run openapi:generate`).
+ * Atalhos de tipo do contrato da API.
  *
- * `src/types/openapi.d.ts` é artefato gerado (está no `.gitignore`).
- * Rode o script antes de usar estes exports se o arquivo ainda não existir.
+ * Fonte de verdade: schemas Zod (`transaction.schema.ts` + Prisma Zod Generator).
+ * Não depende de `openapi.d.ts` (artefato opcional do `npm run openapi:generate`).
  *
- * Preferência no app:
- * - Validação runtime: schemas Zod em `transaction.schema.ts`
- * - Tipos de domínio: `z.infer<typeof schema>`
- * - Tipos do contrato HTTP (client externo/SDK): estes exports
- *
- * @example
- * ```ts
- * import type { CreateTransaction, Transaction } from "@/types/api-openapi";
- * ```
+ * Para tipos gerados a partir do OpenAPI (paths/operations), rode:
+ *   npm run openapi:generate
+ * e importe de `@/types/openapi`.
  */
-import type { components, operations, paths } from "./openapi";
+import type {
+	CreateTransactionDTO,
+	PublicTransaction,
+	UpdateTransactionDTO,
+} from "@/app/api/transaction/transaction.schema";
 
-export type { components, operations, paths };
+export type Transaction = PublicTransaction;
+export type CreateTransaction = CreateTransactionDTO;
+export type UpdateTransaction = UpdateTransactionDTO;
+export type TransactionList = Transaction[];
+export type TransactionId = string;
 
-export type Transaction = components["schemas"]["Transaction"];
-export type CreateTransaction = components["schemas"]["CreateTransaction"];
-export type UpdateTransaction = components["schemas"]["UpdateTransaction"];
-export type TransactionList = components["schemas"]["TransactionList"];
-export type TransactionId = components["schemas"]["TransactionId"];
-export type ApiError = components["schemas"]["ApiError"];
+export type ApiError = {
+	error: string;
+	details?: unknown;
+};
 
-export type ListTransactionsResponse =
-	operations["listTransactions"]["responses"][200]["content"]["application/json"];
-export type CreateTransactionResponse =
-	operations["createTransaction"]["responses"][201]["content"]["application/json"];
-export type GetTransactionResponse =
-	operations["getTransaction"]["responses"][200]["content"]["application/json"];
-
-/** Paths tipados da API (útil para clients type-safe). */
-export type ApiPaths = paths;
+export type ListTransactionsResponse = TransactionList;
+export type CreateTransactionResponse = Transaction;
+export type GetTransactionResponse = Transaction;

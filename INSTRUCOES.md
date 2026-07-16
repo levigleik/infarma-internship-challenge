@@ -8,7 +8,7 @@ Banco: **SQLite** via **Prisma**.
 
 ---
 
-## Como rodar
+## Como rodar (local)
 
 Requisitos: **Node.js 20+**.
 
@@ -53,7 +53,9 @@ yarn prisma migrate dev
 bunx prisma migrate dev
 ```
 
-### 4. Gerar o client do Prisma (e schemas Zod) - NÃO PODE PULAR ESSA ETAPA
+### 4. Gerar o client do Prisma (e schemas Zod) — **não pule esta etapa**
+
+Gera o client em `prisma/generated` e os schemas Zod usados pela API/validação.
 
 ```bash
 # npm
@@ -93,6 +95,44 @@ bun run dev
 ```
 
 Abra no navegador: [http://localhost:3000](http://localhost:3000)
+
+---
+
+## Como rodar (Docker)
+
+Requisitos: **Docker** e **Docker Compose**.
+
+Na raiz do projeto:
+
+```bash
+# npm
+npm run docker:up
+
+# yarn
+yarn docker:up
+
+# bun
+bun run docker:up
+
+# ou direto:
+docker compose up --build -d
+```
+
+A app sobe em [http://localhost:3000](http://localhost:3000).
+
+No start do container rodam `prisma migrate deploy` e depois `npm start`. O `dev.db` (SQLite) vai embutido na imagem.
+
+```bash
+# logs
+npm run docker:logs
+# yarn docker:logs
+# bun run docker:logs
+
+# parar
+npm run docker:down
+# yarn docker:down
+# bun run docker:down
+```
 
 ### Documentação da API (OpenAPI / Swagger)
 

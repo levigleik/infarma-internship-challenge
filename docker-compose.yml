@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: infarma-app:local
+    container_name: infarma-app
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      # SQLite embutido na imagem (dev.db versionado com dados de exemplo)
+      DATABASE_URL: file:./dev.db
+    restart: unless-stopped
