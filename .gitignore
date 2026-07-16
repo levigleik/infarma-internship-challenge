@@ -43,5 +43,17 @@ next-env.d.ts
 # idea
 /.idea
 
-/prisma/generated/prisma
-/prisma/generated/schemas
+# Prisma gerado (client + zod schemas + manifest)
+# Fonte de verdade: prisma/schema.prisma → `npx prisma generate`
+/prisma/generated/
+
+# SQLite local (não versionar banco de desenvolvimento)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# OpenAPI gerado (fonte de verdade: schemas Zod → `npm run openapi:generate`)
+# Em runtime a UI usa GET /api/openapi (gerado a partir do Zod).
+/public/openapi.json
+/src/types/openapi.d.ts

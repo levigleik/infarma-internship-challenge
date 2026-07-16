@@ -1,6 +1,9 @@
 /**
  * Tipagem gerada a partir do OpenAPI (`npm run openapi:generate`).
  *
+ * `src/types/openapi.d.ts` é artefato gerado (está no `.gitignore`).
+ * Rode o script antes de usar estes exports se o arquivo ainda não existir.
+ *
  * Preferência no app:
  * - Validação runtime: schemas Zod em `transaction.schema.ts`
  * - Tipos de domínio: `z.infer<typeof schema>`

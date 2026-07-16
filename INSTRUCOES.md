@@ -87,7 +87,12 @@ Abra no navegador: [http://localhost:3000](http://localhost:3000)
 - UI moderna (Scalar): [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
 - UI clássica (Swagger UI): [http://localhost:3000/swagger](http://localhost:3000/swagger)
 
-A documentação é gerada a partir dos schemas Zod (Prisma Zod Generator + validação de domínio). Para regenerar o arquivo estático e os tipos TS:
+A documentação interativa (`/api-docs`, `/swagger`) usa o spec gerado em runtime a partir dos schemas Zod (`GET /api/openapi`).
+
+Opcional — gerar artefatos estáticos (não versionados; estão no `.gitignore`):
+
+- `public/openapi.json`
+- `src/types/openapi.d.ts`
 
 ```bash
 # npm (principal)
