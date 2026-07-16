@@ -18,8 +18,9 @@ Na raiz do projeto:
 # 1. instalar dependências
 bun install
 
-# 2. garantir a URL do banco (já existe um .env de exemplo no repo)
-# DATABASE_URL="file:./dev.db"
+# 2. variáveis de ambiente: renomear o exemplo para .env
+cp env.example .env
+# (ou: mv env.example .env)
 
 # 3. aplicar migrations e gerar o client do Prisma
 bunx prisma migrate dev
@@ -49,6 +50,7 @@ Se não usar Bun:
 
 ```bash
 npm install
+cp env.example .env
 npx prisma migrate dev
 npx prisma db seed
 npm run dev
